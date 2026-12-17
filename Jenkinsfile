@@ -1,4 +1,4 @@
-```groovy
+
 stage('Docker Build and Push') {
     steps {
         withCredentials([
@@ -25,4 +25,4 @@ stage('Docker Build and Push') {
         }
     }
 }
-```
+
