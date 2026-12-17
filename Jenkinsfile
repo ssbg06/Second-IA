@@ -1,87 +1,28 @@
+```groovy
+stage('Docker Build and Push') {
+    steps {
+        withCredentials([
+            string(
+                credentialsId: 'dockerhub-credentials',
+                variable: 'DOCKERHUB_PASS'
+            )
+        ]) {
+            bat '''
+                powershell -NoProfile -NonInteractive -Command "$env:DOCKERHUB_PASS | & 'C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe' login --username sadhana1230 --password-stdin"
 
-pipeline {
-    agent any
+                if errorlevel 1 exit /b 1
 
-    tools {
-        jdk 'JDK-25'
-        maven 'Maven-3.10.0'
-    }
+                "C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" build -t sadhana1230/second-ia:latest .
 
-    stages {
+                if errorlevel 1 exit /b 1
 
-        stage('GitHub Checkout') {
-            steps {
-                echo 'Checking out Second-IA from GitHub'
-                checkout scm
-            }
-        }
+                "C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" push sadhana1230/second-ia:latest
 
-        stage('Build and Test') {
-            steps {
-                bat 'mvn clean verify'
-            }
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
-            }
-        }
+                if errorlevel 1 exit /b 1
 
-        stage('SonarQube Analysis') {
-            steps {
-                withSonarQubeEnv('SonarQube-Local') {
-                    bat '''
-                        mvn sonar:sonar ^
-                        -Dsonar.projectKey=Second-IA ^
-                        -Dsonar.projectName=Second-IA
-                    '''
-                }
-            }
-        }
-
-        stage('Docker Build and Push') {
-            steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'dockerhub-credentials',
-                        variable: 'DOCKERHUB_PASS'
-                    )
-                ]) {
-                    bat '''
-                        docker login -u sadhana1230 --password-stdin < nul
-                    '''
-                    bat '''
-                        powershell -NoProfile -NonInteractive -Command "$env:DOCKERHUB_PASS | docker login --username sadhana1230 --password-stdin"
-
-                        if errorlevel 1 exit /b 1
-
-                        docker build -t sadhana1230/second-ia:latest .
-
-                        if errorlevel 1 exit /b 1
-
-                        docker push sadhana1230/second-ia:latest
-
-                        if errorlevel 1 exit /b 1
-
-                        docker logout
-                    '''
-                }
-            }
-        }
-    }
-
-    post {
-        success {
-            echo 'Second-IA Pipeline Completed Successfully!'
-        }
-
-        failure {
-            echo 'Second-IA Pipeline Failed!'
-        }
-
-        always {
-            echo 'Pipeline execution finished.'
+                "C:\\Users\\Student-A\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" logout
+            '''
         }
     }
 }
-
+```
