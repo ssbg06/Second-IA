@@ -3,10 +3,9 @@ pipeline {
     agent any
 
     tools {
-        jdk 'JDK-25'
-        maven 'Maven-3.10.0'
-    }
-
+    jdk 'jdk 25'
+    maven 'Maven-3.10.0'
+}
     stages {
 
         // Stage 1: Checkout from GitHub
